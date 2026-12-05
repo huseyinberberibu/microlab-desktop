@@ -1,0 +1,10 @@
+.vscode/
+node_modules/
+package-lock.json
+src/js/lib/three.min.js
+src/js/lib/OrbitControls.js
+src-tauri/target/
+src-tauri/gen/
+src-tauri/icons/
+src-tauri/Cargo.lock
+*.log

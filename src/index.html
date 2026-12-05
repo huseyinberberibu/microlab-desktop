@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050b12">
+  <meta name="description" content="MicroLab 3D — Deney föyü fotoğrafından tarayıcıda otomatik 3D breadboard kuran mikroişlemciler laboratuvarı.">
+  <title>MicroLab 3D — Deney Föyünden 3D Breadboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/settings.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ===================== ÜST BAR ===================== -->
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="11" y="11" width="26" height="26" rx="7" fill="rgba(94,234,212,.08)"/>
+          <path d="M18 30V18l6 8 6-8v12" stroke="#5eead4"/>
+          <path d="M11 18H6M11 24H6M11 30H6M37 18h5M37 24h5M37 30h5M18 11V6M24 11V6M30 11V6M18 37v5M24 37v5M30 37v5" stroke="rgba(94,234,212,.62)"/>
+          <circle cx="38" cy="10" r="2.2" fill="#8b5cf6" stroke="none"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">MicroLab <b>3D</b></span>
+        <span class="brand-sub">Deney Föyünden 3D Breadboard</span>
+      </span>
+    </div>
+
+    <div class="topbar-center">
+      <span class="status-badge" id="statusBadge" data-state="demo" title="Vision API anahtarı tanımlı değil; demo devreler çalışır.">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Demo modu</span>
+      </span>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-ghost btn-sm hud-sim-btn" id="hudSimBtn" hidden aria-label="mikroC simülasyonunu başlat veya durdur" title="Simülasyonu başlat/durdur">▶ Simüle Et</button>
+
+      <button type="button" class="btn btn-primary" id="newSheetBtn" aria-label="Yeni deney föyü yükle">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>Yeni Föy</span>
+      </button>
+
+      <div class="scene-controls" role="group" aria-label="3D sahne kontrolleri">
+        <button type="button" class="icon-btn" id="autoRotateBtn" aria-label="Otomatik döndürmeyi aç veya kapat" aria-pressed="true" title="Otomatik döndür (A)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.6 6.9"/>
+            <path d="M20 5v6h-6"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="resetCameraBtn" aria-label="Kamerayı başlangıç konumuna sıfırla" title="Kamerayı sıfırla (R)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 11.5 12 5l8 6.5"/>
+            <path d="M6.5 10.5V19h11v-8.5"/>
+            <path d="M10 19v-4h4v4"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="screenshotBtn" aria-label="Sahnenin ekran görüntüsünü indir" title="Ekran görüntüsü (PNG)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8h3l1.5-2h7L17 8h3v10H4z"/>
+            <circle cx="12" cy="13" r="3.2"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- apiSettings.js buraya kendi ⚙ API Ayarları butonunu ekler -->
+      <div id="api-settings-slot" class="api-settings-slot"></div>
+
+      <button type="button" class="icon-btn window-close-btn" id="closeAppBtn" aria-label="Uygulamayı kapat" title="Uygulamayı kapat">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== ÇALIŞMA ALANI ===================== -->
+  <main class="workspace">
+
+    <!-- ---------- SOL PANEL ---------- -->
+    <aside class="side-panel" id="sidePanel" aria-label="Devre analiz paneli">
+      <div class="panel-scroll" id="panelScroll">
+
+        <div class="panel-eyebrow">
+          <span class="eyebrow-line" aria-hidden="true"></span>
+          <span>Deney Paneli</span>
+          <span class="eyebrow-line" aria-hidden="true"></span>
+        </div>
+
+        <section class="panel-section history-section" id="historySection" aria-labelledby="historyHeading" hidden>
+          <div class="section-head">
+            <h3 id="historyHeading">Deney Geçmişi</h3>
+            <div class="history-head-actions">
+              <span class="count-pill" id="historyCount">0</span>
+              <button type="button" class="history-clear-btn" id="historyClearBtn" title="Tüm geçmişi temizle">Temizle</button>
+            </div>
+          </div>
+          <ul class="history-list" id="historyList"></ul>
+        </section>
+
+        <!-- Boş durum -->
+        <div class="panel-empty" id="panelEmpty">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg viewBox="0 0 120 96" width="112" height="90" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="12" y="46" width="96" height="30" rx="6" stroke="rgba(94,234,212,.45)"/>
+              <path d="M12 61h96" stroke="rgba(94,234,212,.25)" stroke-dasharray="3 4"/>
+              <circle cx="26" cy="54" r="1.4"/><circle cx="38" cy="54" r="1.4"/><circle cx="50" cy="54" r="1.4"/>
+              <circle cx="62" cy="54" r="1.4"/><circle cx="74" cy="54" r="1.4"/><circle cx="86" cy="54" r="1.4"/>
+              <circle cx="26" cy="68" r="1.4"/><circle cx="38" cy="68" r="1.4"/><circle cx="50" cy="68" r="1.4"/>
+              <circle cx="62" cy="68" r="1.4"/><circle cx="74" cy="68" r="1.4"/><circle cx="86" cy="68" r="1.4"/>
+              <rect x="40" y="20" width="44" height="20" rx="3" fill="rgba(139,92,246,.14)" stroke="rgba(139,92,246,.6)"/>
+              <path d="M48 27v6M54 27v6M60 27v6M66 27v6M72 27v6M78 27v6" stroke="rgba(139,92,246,.6)"/>
+              <path d="M47 46v-6M79 46v-6" stroke="rgba(94,234,212,.5)"/>
+              <path d="M29 32h-6v14" stroke="rgba(94,234,212,.4)" stroke-dasharray="3 4"/>
+            </svg>
+          </div>
+          <h2>Analiz bekleniyor</h2>
+          <p>Bir deney föyü fotoğrafı yükleyin veya hazır demolardan birini seçin. Bileşenler, adımlar ve istatistikler burada görünecek.</p>
+          <ul class="empty-list">
+            <li><span aria-hidden="true">01</span> Fotoğraftan bileşen tanıma</li>
+            <li><span aria-hidden="true">02</span> Otomatik delik yerleşimi</li>
+            <li><span aria-hidden="true">03</span> Adım adım 3D kurulum</li>
+          </ul>
+          <p class="empty-note">API anahtarı olmadan 6 demo devre çalışır.</p>
+        </div>
+
+        <!-- Hata kartı -->
+        <div class="panel-error" id="errorCard" hidden role="alert">
+          <div class="error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3 2.8 20h18.4L12 3Z"/>
+              <path d="M12 9v5M12 17.2v.1"/>
+            </svg>
+          </div>
+          <h2 id="errorTitle">Analiz tamamlanamadı</h2>
+          <p id="errorText">Bilinmeyen bir hata oluştu.</p>
+          <div class="error-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="errorRetryBtn">Tekrar Dene</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="errorChooseBtn">Başka Fotoğraf</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="errorSettingsBtn">API Ayarları</button>
+          </div>
+          <p class="error-footnote">Demo devreler API anahtarı olmadan her zaman çalışır.</p>
+        </div>
+
+        <!-- Dolu panel -->
+        <div class="panel-content" id="panelContent" hidden>
+          <div class="panel-photo" id="panelPhotoWrap" role="button" tabindex="0" title="Yüklenen föy dosyalarını görüntüle">
+            <img id="panelPhoto" alt="Analiz edilen deney föyü önizlemesi">
+            <span class="photo-badge" id="photoBadge">FÖY</span>
+            <span class="photo-scan" aria-hidden="true"></span>
+          </div>
+
+          <div class="panel-head">
+            <span class="panel-kicker" id="panelKicker">OTOMATİK YERLEŞİM</span>
+            <h2 id="circuitTitle">—</h2>
+            <p id="circuitSummary"></p>
+            <div class="confidence-row">
+              <span class="confidence-label">Güven</span>
+              <div class="confidence-track" role="progressbar" aria-label="Analiz güven oranı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="confidenceTrack">
+                <div class="confidence-bar" id="confidenceBar"></div>
+              </div>
+              <span class="confidence-value" id="confidenceValue">—</span>
+            </div>
+          </div>
+
+          <section class="panel-section" aria-labelledby="componentsHeading">
+            <div class="section-head">
+              <h3 id="componentsHeading">Bileşenler</h3>
+              <span class="count-pill" id="componentCount">0</span>
+            </div>
+            <ul class="component-list" id="componentList"></ul>
+          </section>
+
+          <section class="panel-section" aria-labelledby="stepsHeading">
+            <div class="section-head">
+              <h3 id="stepsHeading">Kurulum Adımları</h3>
+              <span class="count-pill" id="stepCount">0</span>
+            </div>
+            <ol class="step-list" id="stepList"></ol>
+          </section>
+
+          <section class="panel-section" aria-labelledby="statsHeading">
+            <div class="section-head">
+              <h3 id="statsHeading">İstatistik</h3>
+              <span class="count-pill ok" id="conflictPill">0 çakışma</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat"><span id="statComponents">0</span><small>Bileşen</small></div>
+              <div class="stat"><span id="statWires">0</span><small>Kablo</small></div>
+              <div class="stat"><span id="statHoles">0</span><small>Delik</small></div>
+              <div class="stat"><span id="statNets">0</span><small>Net</small></div>
+            </div>
+          </section>
+
+          <section class="panel-section code-section" id="codeSection" aria-labelledby="codeHeading">
+            <div class="section-head">
+              <h3 id="codeHeading">mikroC Kodu</h3>
+              <span class="count-pill" id="simStatusPill">Hazır</span>
+            </div>
+            <div class="code-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="simToggleBtn">▶ Simüle Et</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="copyCodeBtn">Kopyala</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="resetCodeBtn" hidden>Sıfırla</button>
+            </div>
+            <textarea id="codeEditor" class="code-editor" spellcheck="false" autocomplete="off" aria-label="mikroC PRO for PIC kaynak kodu"></textarea>
+            <div class="code-error" id="simErrorBox" hidden role="alert"></div>
+            <div class="sim-pot-row" id="simPotRow" hidden>
+              <label for="simPotSlider">Potansiyometre (ADC)</label>
+              <input type="range" id="simPotSlider" min="0" max="1023" value="512">
+              <span id="simPotValue">512</span>
+            </div>
+          </section>
+
+          <section class="panel-section" id="warningsSection" aria-labelledby="warningsHeading" hidden>
+            <div class="section-head">
+              <h3 id="warningsHeading">Uyarılar</h3>
+              <span class="count-pill warn" id="warningCount">0</span>
+            </div>
+            <ul class="warning-list" id="warningList"></ul>
+          </section>
+
+          <div class="panel-foot">
+            <span>MicroLab 3D</span>
+            <span class="foot-sep" aria-hidden="true">·</span>
+            <span id="panelMode">demo</span>
+            <span class="foot-sep" aria-hidden="true">·</span>
+            <span id="panelVersion">v1.0.0</span>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <button type="button" class="panel-toggle" id="panelToggleBtn" aria-label="Deney panelini gizle/göster" aria-expanded="true" title="Deney panelini gizle/göster">
+      <span class="panel-toggle-icon" aria-hidden="true">‹</span>
+    </button>
+
+    <!-- ---------- 3D SAHNE ---------- -->
+    <section class="stage" id="stage" aria-label="3D breadboard sahnesi">
+
+      <div class="scene-host" id="sceneHost" aria-label="Three.js 3D breadboard görünümü"></div>
+      <div class="scene-vignette" aria-hidden="true"></div>
+
+      <!-- Boş durum / yükleme alanı -->
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Deney föyü fotoğrafı yükle. Enter veya boşluk tuşuna basarak dosya seçebilirsiniz.">
+        <div class="dropzone-card">
+          <div class="dropzone-glow" aria-hidden="true"></div>
+
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9l3-5h16l3 5h9v28H12z" stroke="rgba(94,234,212,.85)"/>
+              <circle cx="32" cy="33" r="9" stroke="rgba(94,234,212,.85)"/>
+              <circle cx="32" cy="33" r="4" fill="rgba(94,234,212,.16)" stroke="rgba(94,234,212,.55)"/>
+              <path d="M47 25h2" stroke="rgba(139,92,246,.9)" stroke-width="3"/>
+              <path d="M8 14v-4h4M56 14v-4h-4M8 50v4h4M56 50v4h-4" stroke="rgba(139,92,246,.55)"/>
+            </svg>
+          </div>
+
+          <h1 class="dropzone-title">📸 Deney Föyü Fotoğrafı Yükle</h1>
+          <p class="dropzone-sub">Fotoğrafları sürükleyip bırakın veya Ctrl+V ile yapıştırın (1–5 görsel)</p>
+
+          <button type="button" class="btn btn-primary btn-lg" id="chooseFileBtn" aria-label="Bilgisayardan deney föyü fotoğrafı seç">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7h5l1.6-2h4.8L17 7h3v12H4z"/>
+              <circle cx="12" cy="13" r="3.4"/>
+            </svg>
+            <span>veya dosya seç</span>
+          </button>
+
+          <div class="upload-queue" id="uploadQueue" hidden>
+            <div class="upload-queue-list" id="uploadQueueList"></div>
+            <div class="upload-queue-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="queueAddBtn">+ Ekle</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="queueClearBtn">Temizle</button>
+              <button type="button" class="btn btn-primary btn-sm" id="queueAnalyzeBtn">Analiz Et</button>
+            </div>
+          </div>
+
+          <p class="dropzone-formats">
+            <span>JPG</span><span>PNG</span><span>WEBP</span><span>PDF</span>
+            <span class="format-sep" aria-hidden="true">·</span>
+            <span>en fazla 15 MB</span>
+          </p>
+
+          <div class="demo-block">
+            <div class="demo-block-head" aria-hidden="true">
+              <span class="rule"></span>
+              <span>veya hazır demo ile dene</span>
+              <span class="rule"></span>
+            </div>
+            <div class="demo-list" id="demoList"></div>
+            <p class="demo-note">
+              <span class="key-dot" aria-hidden="true"></span>
+              API anahtarı gerekmez — demo devreler tamamen tarayıcıda çalışır.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <input type="file" id="fileInput" class="visually-hidden" accept="image/*,application/pdf,.pdf" multiple tabindex="-1" aria-hidden="true">
+
+      <!-- Kurcalama Araçları -->
+      <div class="tinker-tools" id="tinkerTools" role="toolbar" aria-label="Breadboard kurcalama araçları" hidden>
+        <button type="button" class="tinker-btn tinker-btn--accent" id="addCableBtn" title="İki delik arasına yeni kablo ekle">+ Kablo Ekle</button>
+        <div class="tinker-colors" role="radiogroup" aria-label="Kablo rengi">
+          <button type="button" class="color-swatch" data-color="#ef4444" style="--swatch:#ef4444" title="Kırmızı" aria-label="Kırmızı kablo"></button>
+          <button type="button" class="color-swatch" data-color="#1e293b" style="--swatch:#1e293b" title="Siyah" aria-label="Siyah kablo"></button>
+          <button type="button" class="color-swatch is-active" data-color="#38bdf8" style="--swatch:#38bdf8" title="Mavi" aria-label="Mavi kablo"></button>
+          <button type="button" class="color-swatch" data-color="#22c55e" style="--swatch:#22c55e" title="Yeşil" aria-label="Yeşil kablo"></button>
+          <button type="button" class="color-swatch" data-color="#facc15" style="--swatch:#facc15" title="Sarı" aria-label="Sarı kablo"></button>
+          <button type="button" class="color-swatch" data-color="#f97316" style="--swatch:#f97316" title="Turuncu" aria-label="Turuncu kablo"></button>
+        </div>
+        <span class="tinker-sep" aria-hidden="true"></span>
+        <button type="button" class="tinker-btn" id="tinkerUndoBtn" disabled title="Son yerleşim değişikliğini geri al (Ctrl+Z)">↶ Geri Al</button>
+        <button type="button" class="tinker-btn tinker-btn--danger" id="tinkerResetBtn" hidden title="Tüm breadboard değişikliklerini sıfırla">↺ Board'u Sıfırla</button>
+      </div>
+
+      <!-- Sökülen Parçalar Tepsisi -->
+      <div class="unplugged-tray" id="unpluggedTray" aria-label="Sökülen parçalar ve kablolar" hidden>
+        <span class="unplugged-tray-label">Sökülenler</span>
+        <div class="unplugged-tray-list" id="unpluggedList"></div>
+      </div>
+
+      <!-- Bağlamsal Seçim Çubuğu -->
+      <div class="tinker-bar" id="tinkerBar" role="region" aria-label="Seçili öğe kurcalama çubuğu" hidden>
+        <span class="tinker-bar-label" id="tinkerBarLabel"></span>
+        <div class="tinker-bar-actions" id="tinkerBarActions"></div>
+        <span class="tinker-hint" id="tinkerHint" hidden></span>
+      </div>
+
+      <div class="scene-hint" aria-hidden="true">
+        <span class="hint-item">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5a3 3 0 0 1 6 0v6h1.5a2.5 2.5 0 0 1 0 5H9a4 4 0 0 1-4-4V9"/>
+            <path d="M5 9 3 7m2 2 2-2"/>
+          </svg>
+          Sürükle: döndür
+        </span>
+        <span class="hint-item">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/>
+          </svg>
+          Tekerlek: zoom
+        </span>
+        <span class="hint-item">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h16M10 6l6 6-6 6"/>
+          </svg>
+          Tıkla: parçayı seç
+        </span>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<!-- ===================== YÜKLEME OVERLAY ===================== -->
+<div class="loading-overlay" id="loadingOverlay" role="dialog" aria-modal="true" aria-labelledby="loadingTitle" hidden>
+  <div class="loading-card">
+    <div class="loading-preview" id="loadingPreview">
+      <img id="loadingPhoto" alt="Analiz edilen deney föyü fotoğrafı">
+      <span class="scan-line" aria-hidden="true"></span>
+      <span class="scan-corner tl" aria-hidden="true"></span>
+      <span class="scan-corner tr" aria-hidden="true"></span>
+      <span class="scan-corner bl" aria-hidden="true"></span>
+      <span class="scan-corner br" aria-hidden="true"></span>
+      <span class="preview-tag" id="previewTag">FÖY</span>
+    </div>
+
+    <div class="loading-info">
+      <div class="scan-ring" aria-hidden="true">
+        <span class="scan-ring-core"></span>
+      </div>
+      <span class="loading-eyebrow" id="loadingEyebrow">VISION ANALİZİ</span>
+      <h2 id="loadingTitle">Föy taranıyor…</h2>
+      <p class="loading-text" id="loadingText">Görsel hazırlanıyor…</p>
+
+      <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Analiz ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="progress-meta">
+        <span class="progress-percent" id="progressPercent">0%</span>
+        <span class="progress-hint" id="progressHint">Bu işlem 10–30 saniye sürebilir</span>
+      </div>
+
+      <div class="loading-stage-list" aria-hidden="true">
+        <span data-stage="read">Görsel</span>
+        <span data-stage="vision">Tanıma</span>
+        <span data-stage="place">Yerleşim</span>
+        <span data-stage="scene">3D</span>
+      </div>
+
+      <div class="loading-actions">
+        <button type="button" class="btn btn-ghost" id="cancelAnalysisBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+          <span>İptal</span>
+        </button>
+      </div>
+      <p class="loading-note">Görsel yalnızca seçtiğiniz API endpoint'ine gönderilir; sunucumuz yoktur.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FÖY LIGHTBOX MODAL ===================== -->
+<div class="sheet-lightbox" id="sheetLightbox" role="dialog" aria-modal="true" aria-labelledby="sheetLightboxName" hidden>
+  <div class="sheet-lightbox-shell">
+    <header class="sheet-lightbox-bar">
+      <div class="sheet-lightbox-meta">
+        <span class="sheet-lightbox-name" id="sheetLightboxName">Föy</span>
+        <span class="sheet-lightbox-count" id="sheetLightboxCount">1 / 1</span>
+      </div>
+      <button type="button" class="sheet-lightbox-close" id="sheetLightboxClose" aria-label="Önizlemeyi kapat">×</button>
+    </header>
+    <div class="sheet-lightbox-stage">
+      <button type="button" class="sheet-lightbox-nav prev" id="sheetLightboxPrev" aria-label="Önceki dosya" hidden>‹</button>
+      <div class="sheet-lightbox-viewer" id="sheetLightboxViewer">
+        <img class="sheet-lightbox-img" id="sheetLightboxImg" alt="Deney föyü büyük görünüm">
+        <div class="sheet-lightbox-pdf" id="sheetLightboxPdf" hidden>
+          <span class="sheet-lightbox-pdf-icon" aria-hidden="true">PDF</span>
+          <strong class="sheet-lightbox-pdf-name" id="sheetLightboxPdfName"></strong>
+          <span class="sheet-lightbox-pdf-note">PDF dosyası analiz için yüklendi.</span>
+        </div>
+      </div>
+      <button type="button" class="sheet-lightbox-nav next" id="sheetLightboxNext" aria-label="Sonraki dosya" hidden>›</button>
+    </div>
+    <div class="sheet-lightbox-thumbs" id="sheetLightboxThumbs" hidden></div>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="false"></div>
+
+<noscript>
+  <div class="noscript">
+    <strong>JavaScript kapalı.</strong>
+    MicroLab 3D'nin 3D sahnesi ve otomatik yerleşimi için tarayıcınızda JavaScript'i etkinleştirin.
+  </div>
+</noscript>
+
+<!-- Klasik script sırası — ES module yok, CDN yok -->
+<script src="js/lib/three.min.js"></script>
+<script src="js/lib/OrbitControls.js"></script>
+<script src="data/demo-circuits.js"></script>
+<script src="js/visionService.js"></script>
+<script src="js/apiSettings.js"></script>
+<script src="js/autoPlacer.js"></script>
+<script src="js/breadboardSolver.js"></script>
+<script src="js/simEngine.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

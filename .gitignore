@@ -1,0 +1,16 @@
+# AI agent skills & local config
+.agents/
+.impeccable/
+
+# Environment & secrets
+.env
+.env.*
+
+# Dependencies & build artifacts
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+
+# OS & editor
+.DS_Store
+Thumbs.db

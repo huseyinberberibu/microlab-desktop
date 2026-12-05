@@ -1,0 +1,540 @@
+/* =========================================================
+   MicroLab 3D — API Ayarları stilleri (yalnızca bu bileşen)
+   Koyu cam panel + turkuaz/mor vurgu. file:// uyumlu.
+   ========================================================= */
+
+/* ---------- sağ üst sabit buton ---------- */
+
+.ml-settings-fab,
+#apiSettingsBtn {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 70;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 10px 15px;
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  border-radius: 999px;
+
+  font: 600 13px/1 "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: 0.02em;
+  color: #d7fff6;
+
+  background:
+    linear-gradient(135deg, rgba(20, 34, 46, 0.92), rgba(29, 20, 46, 0.92));
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.ml-settings-fab:hover,
+#apiSettingsBtn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(94, 234, 212, 0.55);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(139, 92, 246, 0.25),
+    0 0 22px rgba(45, 212, 191, 0.22);
+}
+
+.ml-settings-fab:active,
+#apiSettingsBtn:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.ml-settings-fab:focus-visible,
+#apiSettingsBtn:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 3px;
+}
+
+.ml-settings-fab-icon {
+  font-size: 15px;
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(94, 234, 212, 0.6));
+}
+
+.ml-settings-fab-text {
+  white-space: nowrap;
+}
+
+/* ---------- modal kökü ---------- */
+
+.ml-settings-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #e8f4f2;
+}
+
+.ml-settings-modal[hidden] {
+  display: none !important;
+}
+
+.ml-settings-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(900px 420px at 20% 0%, rgba(45, 212, 191, 0.12), transparent 60%),
+    radial-gradient(800px 420px at 90% 100%, rgba(139, 92, 246, 0.14), transparent 60%),
+    rgba(4, 8, 14, 0.72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: ml-settings-fade 0.18s ease-out;
+}
+
+.ml-settings-panel {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: min(88vh, 820px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  border: 1px solid rgba(94, 234, 212, 0.18);
+  border-radius: 20px;
+  padding: 22px 24px 20px;
+
+  background:
+    linear-gradient(160deg, rgba(13, 22, 32, 0.97), rgba(17, 14, 30, 0.97));
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  animation: ml-settings-rise 0.22s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+.ml-settings-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(90deg, #2dd4bf, #38bdf8 40%, #8b5cf6 80%);
+  opacity: 0.9;
+}
+
+/* ince kaydırma çubuğu */
+.ml-settings-panel::-webkit-scrollbar { width: 9px; }
+.ml-settings-panel::-webkit-scrollbar-track { background: transparent; }
+.ml-settings-panel::-webkit-scrollbar-thumb {
+  background: rgba(94, 234, 212, 0.22);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ---------- başlık ---------- */
+
+.ml-settings-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.ml-settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ml-settings-logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 19px;
+  color: #06231f;
+  background: linear-gradient(140deg, #5eead4, #38bdf8 55%, #a78bfa);
+  box-shadow: 0 6px 18px rgba(45, 212, 191, 0.35);
+}
+
+.ml-settings-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #f0fffb;
+}
+
+.ml-settings-subtitle {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: #93a9b3;
+}
+
+.ml-settings-close {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(148, 163, 184, 0.08);
+  color: #c8d8db;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ml-settings-close:hover {
+  background: rgba(248, 113, 113, 0.16);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fecaca;
+}
+
+.ml-settings-close:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+}
+
+/* ---------- animasyonlar ---------- */
+
+@keyframes ml-settings-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ml-settings-rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* sayfa kaydırmasını kilitle */
+body.ml-settings-open {
+  overflow: hidden;
+}
+
+/* ---------- form ---------- */
+
+.ml-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.ml-settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ml-settings-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8fd8cf;
+}
+
+.ml-settings-label em {
+  font-style: normal;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #7d8f9b;
+}
+
+.ml-settings-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(6, 12, 20, 0.72);
+  color: #e6fbf7;
+  font: 400 13.5px/1.35 "Consolas", "Segoe UI", monospace;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ml-settings-input::placeholder {
+  color: #5c7280;
+}
+
+.ml-settings-input:hover {
+  border-color: rgba(148, 163, 184, 0.38);
+}
+
+.ml-settings-input:focus {
+  border-color: rgba(94, 234, 212, 0.7);
+  background: rgba(6, 12, 20, 0.9);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16);
+}
+
+select.ml-settings-input {
+  font-family: "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  padding-right: 32px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #7fe7d8 50%),
+    linear-gradient(135deg, #7fe7d8 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 3px),
+    calc(100% - 13px) calc(50% - 3px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+select.ml-settings-input option {
+  background: #0d1620;
+  color: #e6fbf7;
+}
+
+.ml-settings-help {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #7d8f9b;
+}
+
+.ml-settings-help code,
+.ml-settings-footnote code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(94, 234, 212, 0.1);
+  color: #9ff3e6;
+  font-family: "Consolas", monospace;
+  font-size: 0.95em;
+}
+
+/* API anahtarı + göster/gizle */
+
+.ml-settings-keyrow {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.ml-settings-keyrow .ml-settings-input {
+  flex: 1 1 auto;
+}
+
+.ml-settings-iconbtn {
+  flex: 0 0 auto;
+  width: 42px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(6, 12, 20, 0.72);
+  color: #a9c6cf;
+  font-size: 15px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.ml-settings-iconbtn:hover {
+  border-color: rgba(94, 234, 212, 0.6);
+  color: #d9fff8;
+}
+
+.ml-settings-iconbtn[aria-pressed="true"] {
+  border-color: rgba(167, 139, 250, 0.7);
+  background: rgba(139, 92, 246, 0.18);
+  color: #e9e2ff;
+}
+
+.ml-settings-iconbtn:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+}
+
+/* üçlü alan ızgarası */
+
+.ml-settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.75fr) minmax(0, 0.75fr);
+  gap: 11px;
+}
+
+/* ---------- durum satırı ---------- */
+
+.ml-settings-status {
+  margin: 2px 0 0;
+  min-height: 18px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #93a9b3;
+  background: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ml-settings-status:empty {
+  display: none;
+}
+
+.ml-settings-status[data-state="ok"] {
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.ml-settings-status[data-state="error"] {
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.ml-settings-status[data-state="pending"] {
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+/* ---------- butonlar ---------- */
+
+.ml-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 3px;
+}
+
+.ml-settings-btn {
+  flex: 1 1 auto;
+  min-width: 128px;
+  padding: 11px 16px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(148, 163, 184, 0.09);
+  color: #dbe9ec;
+  font: 600 13px/1 "Segoe UI", Roboto, sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.ml-settings-btn:hover:not(:disabled) {
+  border-color: rgba(94, 234, 212, 0.55);
+  background: rgba(94, 234, 212, 0.12);
+  transform: translateY(-1px);
+}
+
+.ml-settings-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.ml-settings-btn:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+}
+
+.ml-settings-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.ml-settings-btn--primary {
+  border-color: transparent;
+  color: #052620;
+  background: linear-gradient(135deg, #5eead4, #38bdf8 60%, #a78bfa);
+  box-shadow: 0 8px 24px rgba(45, 212, 191, 0.28);
+}
+
+.ml-settings-btn--primary:hover:not(:disabled) {
+  border-color: transparent;
+  color: #02201b;
+  box-shadow: 0 12px 28px rgba(56, 189, 248, 0.35);
+}
+
+.ml-settings-btn--ghost {
+  flex: 0 1 auto;
+  min-width: 96px;
+  background: transparent;
+  color: #93a9b3;
+}
+
+.ml-settings-btn--ghost:hover:not(:disabled) {
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.1);
+}
+
+/* ---------- dipnot ---------- */
+
+.ml-settings-footnote {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #6b7f8b;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 560px) {
+  .ml-settings-modal {
+    padding: 12px;
+    align-items: flex-end;
+  }
+
+  .ml-settings-panel {
+    width: 100%;
+    max-height: 92vh;
+    padding: 18px 16px 16px;
+    border-radius: 18px;
+  }
+
+  .ml-settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ml-settings-fab,
+  #apiSettingsBtn {
+    top: 10px;
+    right: 10px;
+    padding: 9px 12px;
+  }
+
+  .ml-settings-fab-text {
+    display: none;
+  }
+
+  .ml-settings-btn {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .ml-settings-btn--ghost {
+    flex-basis: 100%;
+  }
+}
+
+/* ---------- erişilebilirlik: hareket azaltma ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-settings-fab,
+  #apiSettingsBtn,
+  .ml-settings-input,
+  .ml-settings-btn,
+  .ml-settings-iconbtn,
+  .ml-settings-close {
+    transition: none;
+  }
+
+  .ml-settings-backdrop,
+  .ml-settings-panel {
+    animation: none;
+  }
+}
+
